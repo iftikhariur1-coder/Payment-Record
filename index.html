@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Uniform Centre</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a6b">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Nastaliq Urdu','Segoe UI',sans-serif;background:#f1f4fa;color:#111}
+header{background:#0b2a6b;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:3px solid #d4a72c}
+header img{height:42px;background:#fff;border-radius:8px}header h1{font-size:17px;margin:0;flex:1}
+main{padding:12px;max-width:900px;margin:auto}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+h2{font-size:16px;margin:0 0 10px;color:#0b2a6b}label{display:block;font-size:13px;margin:8px 0 3px}
+input,select,button{font:inherit;width:100%;padding:10px;border:1px solid #bbb;border-radius:8px}
+button{background:#0b2a6b;color:#fff;border:0;font-weight:700;cursor:pointer}button.s{background:#777;width:auto;padding:6px 12px}button.r{background:#b3261e;width:auto;padding:4px 10px}
+.row{display:flex;gap:8px}.row>*{flex:1}.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum div{background:#eef2fb;border-radius:8px;padding:8px;font-size:13px}.sum b{display:block;font-size:16px;direction:ltr;text-align:right}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;text-align:center;direction:ltr}
+th,td{border:1px solid #999;padding:4px 5px;white-space:nowrap}th{background:#0b2a6b;color:#fff}tfoot td{font-weight:700;background:#fff3cd}
+td.l{text-align:left}canvas{width:100%;height:110px;border:1px dashed #666;border-radius:8px;background:#fff;touch-action:none}
+.pr{display:none}#inst{display:none;background:#d4a72c;color:#000}
+@media print{body{background:#fff}header,.noprint{display:none!important}.card{box-shadow:none;padding:0}.pr{display:block;text-align:center}main{max-width:none}}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><h1>The Uniform Centre<br><small>روزانہ ادائیگی و اخراجات کھاتہ</small></h1></header>
+<main>
+<button id="inst" class="noprint">📲 ایپ انسٹال کریں</button>
+<div class="card noprint"><h2>مہینہ</h2><input type="month" id="mon"></div>
+<div class="card noprint"><h2>نئی انٹری</h2>
+<label>تاریخ</label><input type="date" id="dt">
+<label>نام</label><select id="who"><option value="U">Muhammad Usman (ادائیگی دی)</option><option value="N">Niaz Ahmed (ادائیگی دی)</option><option value="M">Muneer Ahmed (وصول/خرچ)</option></select>
+<div id="pm"><label>طریقہ</label><select id="meth"><option value="c">Cash (نقد)</option><option value="o">Online (آن لائن)</option></select></div>
+<div id="mt" style="display:none"><label>قسم</label><select id="typ"><option value="x">Expense (خرچ)</option><option value="p">Payment (ادائیگی)</option></select></div>
+<label>رقم</label><input type="number" id="amt" inputmode="decimal" placeholder="0">
+<label>تفصیل / کہاں استعمال ہوئی</label><input id="note" placeholder="مثلاً: کپڑا، کرایہ، مزدوری">
+<br><button id="add">✔ محفوظ کریں</button></div>
+<div id="rep" class="card"><div class="pr"><img src="icon-192.png" height="70"><h2>THE UNIFORM CENTRE</h2></div>
+<h2>DAILY PAYMENT &amp; EXPENSE REGISTER — <span id="mlab"></span></h2>
+<div class="w"><table><thead><tr><th rowspan=2>Date</th><th rowspan=2>Day</th><th colspan=2>Usman</th><th colspan=2>Niaz</th><th colspan=2>Muneer</th></tr><tr><th>Cash</th><th>Online</th><th>Cash</th><th>Online</th><th>Expense</th><th>Payment</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<h2 style="margin-top:14px">تفصیل (انٹریز)</h2><div class="w"><table><thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Amount</th><th>تفصیل</th><th class="noprint"></th></tr></thead><tbody id="eb"></tbody></table></div>
+<h2 style="margin-top:14px">SUMMARY</h2><div class="sum" id="sm"></div>
+<div class="row" style="margin-top:14px"><div><label>Prepared By (دستخط)</label><canvas id="s1"></canvas><button class="s noprint" data-c="s1">صاف</button></div><div><label>Checked By (دستخط)</label><canvas id="s2"></canvas><button class="s noprint" data-c="s2">صاف</button></div></div></div>
+<button id="pdf" class="noprint">📄 PDF بنائیں / پرنٹ</button><p class="noprint" style="font-size:12px;color:#555">PDF کے لیے کھلنے والی ونڈو میں "Save as PDF" چنیں۔ ڈیٹا اس فون میں محفوظ رہتا ہے۔</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),N={U:'Usman',N:'Niaz',M:'Muneer'};
+const t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let E=[],SG={};try{E=JSON.parse(localStorage.uc_e||'[]');SG=JSON.parse(localStorage.uc_s||'{}')}catch(e){}
+$('mon').value=iso(t).slice(0,7);$('dt').value=iso(t);
+const save=()=>{try{localStorage.uc_e=JSON.stringify(E)}catch(e){}};
+const f=n=>n?n.toLocaleString('en-US'):'';
+$('who').onchange=()=>{const m=$('who').value=='M';$('pm').style.display=m?'none':'';$('mt').style.display=m?'':'none'};
+$('add').onclick=()=>{const a=+$('amt').value;if(!a||!$('dt').value)return alert('رقم اور تاریخ درج کریں');
+const w=$('who').value;E.push({id:Date.now(),d:$('dt').value,w,k:w=='M'?$('typ').value:$('meth').value,a,n:$('note').value});
+save();$('amt').value='';$('note').value='';$('mon').value=$('dt').value.slice(0,7);draw()};
+function draw(){const m=$('mon').value,[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();
+$('mlab').textContent=new Date(y,mo-1,1).toLocaleString('en',{month:'long',year:'numeric'});
+const L=E.filter(e=>e.d.startsWith(m)).sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
+const col={Uc:0,Uo:1,Nc:2,No:3,Mx:4,Mp:5},T=Array(6).fill(0);let h='';
+for(let d=1;d<=days;d++){const ds=m+'-'+String(d).padStart(2,'0'),r=Array(6).fill(0);
+L.filter(e=>e.d==ds).forEach(e=>{const c=col[e.w+e.k];r[c]+=e.a;T[c]+=e.a});
+h+=`<tr><td>${String(d).padStart(2,'0')}-${String(mo).padStart(2,'0')}-${y}</td><td>${new Date(y,mo-1,d).toLocaleString('en',{weekday:'long'})}</td>${r.map(v=>`<td>${f(v)}</td>`).join('')}</tr>`}
+$('tb').innerHTML=h;$('tf').innerHTML=`<tr><td colspan=2>TOTAL</td>${T.map(v=>`<td>${f(v)}</td>`).join('')}</tr>`;
+$('eb').innerHTML=L.map(e=>`<tr><td>${e.d.split('-').reverse().join('-')}</td><td>${N[e.w]}</td><td>${e.w=='M'?(e.k=='x'?'Expense':'Payment'):(e.k=='c'?'Cash':'Online')}</td><td>${f(e.a)}</td><td class="l" style="white-space:normal;direction:rtl">${e.n.replace(/</g,'&lt;')}</td><td class="noprint"><button class="r" onclick="del(${e.id})">✕</button></td></tr>`).join('')||'<tr><td colspan=6>کوئی انٹری نہیں</td></tr>';
+const rec=T[0]+T[1]+T[2]+T[3];
+$('sm').innerHTML=`<div>Usman کل<b>${f(T[0]+T[1])}</b></div><div>Niaz کل<b>${f(T[2]+T[3])}</b></div><div>کل وصولی (Total received)<b>${f(rec)}</b></div><div>Muneer کل خرچ<b>${f(T[4])}</b></div><div>Muneer کل ادائیگی<b>${f(T[5])}</b></div><div>فرق: Payment − Expense<b>${f(T[5]-T[4])}</b></div>`}
+window.del=id=>{if(confirm('یہ انٹری حذف کریں؟')){E=E.filter(e=>e.id!=id);save();draw()}};
+$('mon').onchange=draw;$('pdf').onclick=()=>print();
+// signatures
+['s1','s2'].forEach(id=>{const c=$(id),x=c.getContext('2d');let dr=0;
+const fit=()=>{const k=devicePixelRatio||1;c.width=c.clientWidth*k;c.height=c.clientHeight*k;x.scale(k,k);x.lineWidth=2;x.lineCap='round';
+if(SG[id]){const i=new Image();i.onload=()=>x.drawImage(i,0,0,c.clientWidth,c.clientHeight);i.src=SG[id]}};
+const p=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.onpointerdown=e=>{dr=1;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...p(e))};
+c.onpointermove=e=>{if(dr){x.lineTo(...p(e));x.stroke()}};
+c.onpointerup=()=>{dr=0;try{SG[id]=c.toDataURL();localStorage.uc_s=JSON.stringify(SG)}catch(e){}};
+document.querySelector(`[data-c=${id}]`).onclick=()=>{x.clearRect(0,0,c.width,c.height);delete SG[id];localStorage.uc_s=JSON.stringify(SG)};
+setTimeout(fit,50)});
+draw();
+// PWA
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').style.display='block'});
+$('inst').onclick=()=>{dp&&dp.prompt();$('inst').style.display='none'};
+</script></body></html>
