@@ -27,15 +27,14 @@ td.l{text-align:left}canvas{width:100%;height:110px;border:1px dashed #666;borde
 <div class="card noprint"><h2>مہینہ</h2><input type="month" id="mon"></div>
 <div class="card noprint"><h2>نئی انٹری</h2>
 <label>تاریخ</label><input type="date" id="dt">
-<label>نام</label><select id="who"><option value="U">Muhammad Usman (ادائیگی دی)</option><option value="N">Niaz Ahmed (ادائیگی دی)</option><option value="M">Muneer Ahmed (وصول/خرچ)</option></select>
+<label>نام</label><select id="who"><option value="U">Muhammad Usman (ادائیگی دی)</option><option value="N">Niaz Ahmed (ادائیگی دی)</option><option value="M">Muneer Ahmed (پیمنٹ استعمال کی)</option></select>
 <div id="pm"><label>طریقہ</label><select id="meth"><option value="c">Cash (نقد)</option><option value="o">Online (آن لائن)</option></select></div>
-<div id="mt" style="display:none"><label>قسم</label><select id="typ"><option value="x">Expense (خرچ)</option><option value="p">Payment (ادائیگی)</option></select></div>
 <label>رقم</label><input type="number" id="amt" inputmode="decimal" placeholder="0">
-<label>تفصیل / کہاں استعمال ہوئی</label><input id="note" placeholder="مثلاً: کپڑا، کرایہ، مزدوری">
+<label id="nl">تفصیل (اختیاری)</label><input id="note" placeholder="مثلاً: کپڑا، کرایہ، مزدوری">
 <br><button id="add">✔ محفوظ کریں</button></div>
 <div id="rep" class="card"><div class="pr"><img src="icon-192.png" height="70"><h2>THE UNIFORM CENTRE</h2></div>
 <h2>DAILY PAYMENT &amp; EXPENSE REGISTER — <span id="mlab"></span></h2>
-<div class="w"><table><thead><tr><th rowspan=2>Date</th><th rowspan=2>Day</th><th colspan=2>Usman</th><th colspan=2>Niaz</th><th colspan=2>Muneer</th></tr><tr><th>Cash</th><th>Online</th><th>Cash</th><th>Online</th><th>Expense</th><th>Payment</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
+<div class="w"><table><thead><tr><th rowspan=2>Date</th><th rowspan=2>Day</th><th colspan=2>Usman</th><th colspan=2>Niaz</th><th colspan=2>Muneer</th></tr><tr><th>Cash</th><th>Online</th><th>Cash</th><th>Online</th><th>Description</th><th>Payment</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table></div>
 <h2 style="margin-top:14px">تفصیل (انٹریز)</h2><div class="w"><table><thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Amount</th><th>تفصیل</th><th class="noprint"></th></tr></thead><tbody id="eb"></tbody></table></div>
 <h2 style="margin-top:14px">SUMMARY</h2><div class="sum" id="sm"></div>
 <div class="row" style="margin-top:14px"><div><label>Prepared By (دستخط)</label><canvas id="s1"></canvas><button class="s noprint" data-c="s1">صاف</button></div><div><label>Checked By (دستخط)</label><canvas id="s2"></canvas><button class="s noprint" data-c="s2">صاف</button></div></div></div>
@@ -48,21 +47,21 @@ let E=[],SG={};try{E=JSON.parse(localStorage.uc_e||'[]');SG=JSON.parse(localStor
 $('mon').value=iso(t).slice(0,7);$('dt').value=iso(t);
 const save=()=>{try{localStorage.uc_e=JSON.stringify(E)}catch(e){}};
 const f=n=>n?n.toLocaleString('en-US'):'';
-$('who').onchange=()=>{const m=$('who').value=='M';$('pm').style.display=m?'none':'';$('mt').style.display=m?'':'none'};
+$('who').onchange=()=>{const m=$('who').value=='M';$('pm').style.display=m?'none':'';$('nl').textContent=m?'Description (پیمنٹ کہاں استعمال کی)':'تفصیل (اختیاری)'};
 $('add').onclick=()=>{const a=+$('amt').value;if(!a||!$('dt').value)return alert('رقم اور تاریخ درج کریں');
-const w=$('who').value;E.push({id:Date.now(),d:$('dt').value,w,k:w=='M'?$('typ').value:$('meth').value,a,n:$('note').value});
+const w=$('who').value;E.push({id:Date.now(),d:$('dt').value,w,k:w=='M'?'p':$('meth').value,a,n:$('note').value});
 save();$('amt').value='';$('note').value='';$('mon').value=$('dt').value.slice(0,7);draw()};
 function draw(){const m=$('mon').value,[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();
 $('mlab').textContent=new Date(y,mo-1,1).toLocaleString('en',{month:'long',year:'numeric'});
 const L=E.filter(e=>e.d.startsWith(m)).sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id);
-const col={Uc:0,Uo:1,Nc:2,No:3,Mx:4,Mp:5},T=Array(6).fill(0);let h='';
+const col={Uc:0,Uo:1,Nc:2,No:3},T=Array(6).fill(0);let h='';
 for(let d=1;d<=days;d++){const ds=m+'-'+String(d).padStart(2,'0'),r=Array(6).fill(0);
-L.filter(e=>e.d==ds).forEach(e=>{const c=col[e.w+e.k];r[c]+=e.a;T[c]+=e.a});
-h+=`<tr><td>${String(d).padStart(2,'0')}-${String(mo).padStart(2,'0')}-${y}</td><td>${new Date(y,mo-1,d).toLocaleString('en',{weekday:'long'})}</td>${r.map(v=>`<td>${f(v)}</td>`).join('')}</tr>`}
-$('tb').innerHTML=h;$('tf').innerHTML=`<tr><td colspan=2>TOTAL</td>${T.map(v=>`<td>${f(v)}</td>`).join('')}</tr>`;
-$('eb').innerHTML=L.map(e=>`<tr><td>${e.d.split('-').reverse().join('-')}</td><td>${N[e.w]}</td><td>${e.w=='M'?(e.k=='x'?'Expense':'Payment'):(e.k=='c'?'Cash':'Online')}</td><td>${f(e.a)}</td><td class="l" style="white-space:normal;direction:rtl">${e.n.replace(/</g,'&lt;')}</td><td class="noprint"><button class="r" onclick="del(${e.id})">✕</button></td></tr>`).join('')||'<tr><td colspan=6>کوئی انٹری نہیں</td></tr>';
+const ds2=[];L.filter(e=>e.d==ds).forEach(e=>{const c=e.w=='M'?5:col[e.w+e.k];r[c]+=e.a;T[c]+=e.a;if(e.w=='M'&&e.n)ds2.push(e.n.replace(/</g,'&lt;'))});r[4]=0;
+h+=`<tr><td>${String(d).padStart(2,'0')}-${String(mo).padStart(2,'0')}-${y}</td><td>${new Date(y,mo-1,d).toLocaleString('en',{weekday:'long'})}</td>${r.map((v,i)=>i==4?`<td style="white-space:normal;direction:rtl;min-width:90px">${ds2.join('، ')}</td>`:`<td>${f(v)}</td>`).join('')}</tr>`}
+$('tb').innerHTML=h;$('tf').innerHTML=`<tr><td colspan=2>TOTAL</td>${T.map((v,i)=>i==4?'<td></td>':`<td>${f(v)}</td>`).join('')}</tr>`;
+$('eb').innerHTML=L.map(e=>`<tr><td>${e.d.split('-').reverse().join('-')}</td><td>${N[e.w]}</td><td>${e.w=='M'?'Payment':(e.k=='c'?'Cash':'Online')}</td><td>${f(e.a)}</td><td class="l" style="white-space:normal;direction:rtl">${e.n.replace(/</g,'&lt;')}</td><td class="noprint"><button class="r" onclick="del(${e.id})">✕</button></td></tr>`).join('')||'<tr><td colspan=6>کوئی انٹری نہیں</td></tr>';
 const rec=T[0]+T[1]+T[2]+T[3];
-$('sm').innerHTML=`<div>Usman کل<b>${f(T[0]+T[1])}</b></div><div>Niaz کل<b>${f(T[2]+T[3])}</b></div><div>کل وصولی (Total received)<b>${f(rec)}</b></div><div>Muneer کل خرچ<b>${f(T[4])}</b></div><div>Muneer کل ادائیگی<b>${f(T[5])}</b></div><div>فرق: Payment − Expense<b>${f(T[5]-T[4])}</b></div>`}
+$('sm').innerHTML=`<div>Usman کل<b>${f(T[0]+T[1])}</b></div><div>Niaz کل<b>${f(T[2]+T[3])}</b></div><div>کل وصولی (Total received)<b>${f(rec)}</b></div><div>Muneer کی استعمال کی ہوئی کل پیمنٹ<b>${f(T[5])}</b></div><div style="grid-column:1/3;background:${rec-T[5]<0?'#fde4e2':'#e3f5e6'}">باقی رقم = (Usman + Niaz) − Muneer کی پیمنٹ<b style="color:${rec-T[5]<0?'#c00':'#0a7a2a'}">${rec-T[5]<0?'نقصان: ':''}${(rec-T[5]).toLocaleString('en-US')}</b></div>`}
 window.del=id=>{if(confirm('یہ انٹری حذف کریں؟')){E=E.filter(e=>e.id!=id);save();draw()}};
 $('mon').onchange=draw;$('pdf').onclick=()=>print();
 // signatures
