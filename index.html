@@ -85,6 +85,7 @@ const ids=new Set(E.map(x=>x.id));let n=0;d.entries.forEach(x=>{if(!ids.has(x.id
 if(d.sign&&!Object.keys(SG).length){SG=d.sign;try{localStorage.uc_s=JSON.stringify(SG)}catch(_){}}
 save();draw();alert('بحال ہو گیا ✔ نئی انٹریاں: '+n+(d.sign?'\n(دستخط دیکھنے کے لیے ایپ دوبارہ کھولیں)':''))}catch(_){alert('یہ درست بیک اپ فائل نہیں ہے')}e.target.value=''};r.readAsText(fl)};
 // PWA
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').style.display='block'});
 $('inst').onclick=()=>{dp&&dp.prompt();$('inst').style.display='none'};
