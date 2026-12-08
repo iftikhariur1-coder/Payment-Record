@@ -1,4 +1,4 @@
-const C='uc-v5',F=['./','./manifest.json','./icon-192.png','./icon-512.png'];
+const C='uc-v6',F=['./','./manifest.json','./icon-192.png','./icon-512.png'];
 const clean=async r=>r.redirected?new Response(await r.blob(),{status:200,headers:r.headers}):r;
 self.addEventListener('install',e=>{self.skipWaiting();
  e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>fetch(u,{cache:'reload'}).then(clean).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))))});
